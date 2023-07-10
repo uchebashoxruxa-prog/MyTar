@@ -1,17 +1,19 @@
 # Welcome to My Tar
-***
+***My Tar***
 
 ## Task
-TODO - What is the problem? And where is the challenge?
+In this project, I learned how to create my own tar command.
 
 ## Description
-TODO - How have you solved the problem?
+The problem was only with filling the file with information.
 
 ## Installation
-TODO - How to install your project? npm install? make? make re?
+To run this program you need to compile the program with the gcc command.
 
 ## Usage
-TODO - How does it work?
+The "tar" command is used to create archives of files in UNIX-like operating systems.
+It works by creating a list of files and directories to be archived, compressing them into a single archive file, and optionally applying various options and flags.
+The command can also extract files from an existing archive and restore them to their original directories.
 ```
 ./my_project argument1 argument2
 ```
@@ -20,4 +22,4 @@ TODO - How does it work?
 
 
 <span><i>Made at <a href='https://qwasar.io'>Qwasar SV -- Software Engineering School</a></i></span>
-<span><img alt='Qwasar SV -- Software Engineering School's Logo' src='https://storage.googleapis.com/qwasar-public/qwasar-logo_50x50.png' width='20px'></span>
+<span><img alt='Qwasar SV -- Software Engineering School's Logo src='https://storage.googleapis.com/qwasar-public/qwasar-logo_50x50.png' width='20px'></span>
