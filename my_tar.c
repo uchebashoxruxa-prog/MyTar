@@ -230,6 +230,7 @@ void addInfoTfile(char* tarName, char* fname){
     nullStr(info, size);
     write(fd, info, size);
     free(info);
+    info = NULL;
     close(fd2);
     close(fd);
 }
@@ -266,6 +267,7 @@ void createTarFile(int argc, char** argv){
         write(fd, &info, 512);
     }
     free(str);
+    str = NULL;
     close(fd);
 
     if(flag == 1)
@@ -378,6 +380,7 @@ void tarUfOption(int argc, char** argv){
         write(fd, &head, 512);
     }
     free(filesTime);
+    filesTime = NULL;
     close(fd);
 
     if(flag2 == 1)
@@ -454,7 +457,9 @@ void tarXfOption(int argc, char** argv){
     }
 
     free(info);
+    info = NULL;
     free(args);
+    args = NULL;
     close(fd);
 
     if(flag == 1)
@@ -476,6 +481,13 @@ void my_tar(int argc, char** argv, int option){
     } else if(option == 5){
         tarXfOption(argc, argv);
     }
+    
+    for(int i = 0; i < argc; i++){
+        free(argv[i]);
+        argv[i] = NULL;
+    }
+    free(argv);
+    argv = NULL;
 }
 
 int tar_options(char* option){
