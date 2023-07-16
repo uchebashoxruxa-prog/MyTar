@@ -12,10 +12,11 @@ To run this program you need to compile the program with the gcc command.
 
 ## Usage
 The "tar" command is used to create archives of files in UNIX-like operating systems.
-It works by creating a list of files and directories to be archived, compressing them into a single archive file, and optionally applying various options and flags.
+It works by creating a list of files and directories to be archived,
+compressing them into a single archive file, and optionally applying various options and flags.
 The command can also extract files from an existing archive and restore them to their original directories.
 ```
-./my_project argument1 argument2
+./my_tar -cf filetar.tar (file name)
 ```
 
 ### The Core Team
