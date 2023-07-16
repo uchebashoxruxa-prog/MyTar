@@ -95,27 +95,27 @@ void tar_rf_option(int argc, char** argv, int checker){
 }
 
 void tar_uf_option(int argc, char** argv, int checker){
-    int createFile = 0;
+    int create_file = 0;
     posix_header head;
     if(open(argv[2+checker], O_RDONLY) < 0){
         unlink(argv[2+checker]);
         creat(argv[2+checker], 0000644);
-        createFile = 1;
+        create_file = 1;
     }
     struct stat fs;
     int fd = open(argv[2+checker], O_RDONLY | O_APPEND);
-    int filetime = 0, index = 0, flag = 0, flag2 = 0;
+    int file_time = 0, index = 0, flag = 0, flag2 = 0;
     stat(argv[2+checker], &fs);
-    int* filesTime = (int*)malloc(sizeof(int)* fs.st_size / 512);
+    int* files_time = (int*)malloc(sizeof(int)* fs.st_size / 512);
 
     while(read(fd, &head, 512) > 0){
-        filesTime[index++] = trans_oct_dec(head.mtime);
+        files_time[index++] = trans_oct_dec(head.mtime);
     }
     for(int i = 3+checker; i < argc; i++){
         stat(argv[i], &fs);
-        filetime = fs.st_mtim.tv_sec;
+        file_time = fs.st_mtim.tv_sec;
         for(int j = 0; j < index; j++){
-            if(filetime < filesTime[j])
+            if(file_time < files_time[j])
                 flag = 1;
         }
         if((open(argv[i], O_RDONLY) >= 0) && flag == 0){
@@ -127,12 +127,12 @@ void tar_uf_option(int argc, char** argv, int checker){
         flag = 0;
     }
 
-    if(argc == 3+checker || createFile){
+    if(argc == 3+checker || create_file){
         null_posix_header(&head);
         write(fd, &head, 512);
     }
-    free(filesTime);
-    filesTime = NULL;
+    free(files_time);
+    files_time = NULL;
     close(fd);
 
     if(flag2 == 1)
@@ -148,22 +148,22 @@ void tar_xf_option(int argc, char** argv, int checker){
             my_putstr(": Cannot open: No such file or directory\nmy_tar: Error is not recoverable: exiting now\n", 2);
         }
     }
-    int mdfile = 0, sizefile = 0, size = 0;
+    int md_file = 0, size_file = 0, size = 0;
     char* info;
     posix_header head;
     if(argc == 3+checker){
         while(read(fd, &head, 512) > 0){
             if(my_strcmp(head.magic, "ustar  ") == 0){
-                mdfile = trans_oct_dec(head.mode);
-                sizefile = trans_oct_dec(head.size);
-                size = sizefile;
-                while(sizefile % 512 != 0){
-                    sizefile++;
+                md_file = trans_oct_dec(head.mode);
+                size_file = trans_oct_dec(head.size);
+                size = size_file;
+                while(size_file % 512 != 0){
+                    size_file++;
                 }
-                info = (char*)malloc(sizeof(char)* sizefile+1);
-                null_str(info, sizefile+1);
-                read(fd, info, sizefile);
-                creat(head.name, mdfile);
+                info = (char*)malloc(sizeof(char)* size_file+1);
+                null_str(info, size_file+1);
+                read(fd, info, size_file);
+                creat(head.name, md_file);
                 fd2 = open(head.name, O_WRONLY);
                 write(fd2, info, size);
                 close(fd2);

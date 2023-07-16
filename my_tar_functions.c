@@ -180,10 +180,10 @@ void error_file(char* fname){
     write(2, ": Cannot stat: No such file or directory\n", 41);
 }
 
-void add_info_tfile(char* tarName, char* fname){
-    int fd = open(tarName, O_WRONLY | O_APPEND);
+void add_info_tfile(char* tar_name, char* fname){
+    int fd = open(tar_name, O_WRONLY | O_APPEND);
     char* info, ch;
-    int fd2, size = 0, powByt = 0, lenf = 0;
+    int fd2, size = 0, pow_byt = 0, lenf = 0;
     posix_header head;
     
     init_posix_header(&head, fname);
@@ -193,16 +193,16 @@ void add_info_tfile(char* tarName, char* fname){
     while(read(fd2, &ch, 1) > 0){
         write(fd, &ch, 1);
         if(size % 512 == 0)
-            powByt++;
+            pow_byt++;
         
         size++;
     }
 
     if(size % 512 == 0)
-        powByt--;
+        pow_byt--;
 
     lenf = size;
-    size = (512 * powByt - lenf);
+    size = (512 * pow_byt - lenf);
     info = (char*)malloc(sizeof(char)* size);
     null_str(info, size);
     write(fd, info, size);
@@ -212,18 +212,18 @@ void add_info_tfile(char* tarName, char* fname){
     close(fd);
 }
 
-void not_found_err(char* tfile){
+void not_found_err(char* t_file){
     write(2, "my_tar: ", 8);
-    write(2, tfile, length(tfile));
+    write(2, t_file, length(t_file));
     write(2, ": Not found in archive\n", 23);
 }
 
-int check_content_file(char* tfile, int argc, char** argv, int checker){
+int check_content_file(char* t_file, int argc, char** argv, int checker){
     for(int i = 3+checker; i < argc; i++){
-        if(my_strcmp(tfile, argv[i]) == 0)
+        if(my_strcmp(t_file, argv[i]) == 0)
             return 1;
     }
-    not_found_err(tfile);
+    not_found_err(t_file);
     return 0;
 }
 
