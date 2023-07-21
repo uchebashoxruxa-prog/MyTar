@@ -100,18 +100,18 @@ long double pow_nums(long double num, int power){
 }
 
 int trans_oct_dec(char* strval){
-    int i = 0, sum = 0, res = 0, val = 0;
+    int j = 0, sum = 0, res = 0, val = 0;
 
-    for(int i = 0; strval[i]; i++){
+    for(int i = 0; strval[i] != '\0'; i++){
         val += (strval[i] - 48);
         val *= 10;
     }
     val /= 10;
 
     while(val > 0){
-        sum = pow_nums(8, i);
+        sum = pow_nums(8, j);
         res = res + ((val % 10) * sum);
-        i++;
+        j++;
         val /= 10;
     }
     return res;
@@ -159,19 +159,31 @@ void init_posix_header(posix_header *head, char* name){
     uid_t user = fs.st_uid;
     gid_t group = fs.st_gid;
     struct passwd *u = getpwuid(user);
-    struct group *g = getgrgid(group); 
+    struct group *g = getgrgid(group);
+    char* str1 = trans_num_str(fs.st_mode, 8);
+    char* str2 = trans_num_str(u->pw_uid, 8);
+    char* str3 = trans_num_str(g->gr_gid, 8);
+    char* str4 = trans_num_str(fs.st_size, 12);
+    char* str5 = trans_num_str(fs.st_mtim.tv_sec, 12);
     info_copy(head->name, name);
-    info_copy(head->mode, trans_num_str(fs.st_mode, 8));
-    info_copy(head->uid, trans_num_str(u->pw_uid, 8));
-    info_copy(head->gid, trans_num_str(g->gr_gid, 8));
-    info_copy(head->size, trans_num_str(fs.st_size, 12));
-    info_copy(head->mtime, trans_num_str(fs.st_mtim.tv_sec, 12));
+    info_copy(head->mode, str1);
+    info_copy(head->uid, str2);
+    info_copy(head->gid, str3);
+    info_copy(head->size, str4);
+    info_copy(head->mtime, str5);
+    free(str1);
+    free(str2);
+    free(str3);
+    free(str4);
+    free(str5);
     head->typeflag = '0';
     info_copy(head->magic, "ustar  ");
     info_copy(head->uname, u->pw_name);
     info_copy(head->gname, g->gr_name);
     sum = init_chksum(head);
-    info_copy(head->chksum, trans_num_str(sum, 8));
+    char* str6 = trans_num_str(sum, 8);
+    info_copy(head->chksum, str6);
+    free(str6);
 }
 
 void error_file(char* fname){
@@ -207,7 +219,6 @@ void add_info_tfile(char* tar_name, char* fname){
     null_str(info, size);
     write(fd, info, size);
     free(info);
-    info = NULL;
     close(fd2);
     close(fd);
 }
@@ -221,9 +232,8 @@ void not_found_err(char* t_file){
 int check_content_file(char* t_file, int argc, char** argv, int checker){
     for(int i = 3+checker; i < argc; i++){
         if(my_strcmp(t_file, argv[i]) == 0)
-            return 1;
+            return i;
     }
-    not_found_err(t_file);
     return 0;
 }
 
@@ -254,6 +264,7 @@ void unzip_file(int argc, char** argv, int fd, int checker){
                 close(fd2);
                 flag = 1;
                 args[i] = 1;
+                free(info);
                 break;
             }
         }
@@ -267,9 +278,6 @@ void unzip_file(int argc, char** argv, int fd, int checker){
     }
     
     free(args);
-    args = NULL;
-    free(info);
-    info = NULL;
 
     if(flag == 1)
         my_putstr("my_tar: Exiting with failure status due to previous errors\n", 2);

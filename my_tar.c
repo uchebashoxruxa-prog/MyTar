@@ -19,14 +19,14 @@ void create_tar_file(int argc, char** argv, int checker){
     null_str(str, 513);
 
     for(int i = 3+checker; i < argc; i++){
-        if((fd2 = open(argv[i], O_RDONLY) >= 0)){
+        if((fd2 = open(argv[i], O_RDONLY) >= 0) && (my_strcmp(argv[2+checker], argv[i]) != 0)){
             add_info_tfile(argv[2+checker], argv[i]);
             count++;
+            close(fd2);
         } else {
             error_file(argv[i]);
             flag = 1;
         }
-        close(fd2);
     }
 
     if(count == 0) {
@@ -34,7 +34,6 @@ void create_tar_file(int argc, char** argv, int checker){
         write(fd, &info, 512);
     }
     free(str);
-    str = NULL;
     close(fd);
 
     if(flag == 1)
@@ -44,19 +43,32 @@ void create_tar_file(int argc, char** argv, int checker){
 void content_tar_file(int argc, char** argv, int checker){
     int fd = open(argv[2+checker], O_RDONLY);
     int flag = 0, check = 0;
+    int* faults = (int*)malloc(sizeof(int)* argc);
+
+    for(int i = 0; i < argc; i++){
+        faults[i] = 0;
+    }
 
         posix_header tmp;
         while(read(fd, &tmp, 512) > 0){
             if(my_strcmp(tmp.magic, "ustar  ") == 0){
-                if((argc == 3+checker) || (check = check_content_file(tmp.name, argc, argv, checker)) == 1){
+                if((argc == 3+checker) || (check = check_content_file(tmp.name, argc, argv, checker)) != 0){
                     my_putstr(tmp.name, 1);
                     my_putstr("\n", 1);
                     null_posix_header(&tmp);
+                    faults[check] = 1;
                 }
             }
-            if(check == 0 && argc != 3+checker)
-                flag = 1;
         }
+
+        for(int i = argc+checker; i < argc; i++){
+            if(faults[i] == 0){
+                not_found_err(argv[i]);
+                flag = 1;
+            }
+        }
+
+        free(faults);
 
         if(flag == 1)
             my_putstr("my_tar: Exiting with failure status due to previous errors\n", 2);
@@ -75,7 +87,7 @@ void tar_rf_option(int argc, char** argv, int checker){
     posix_header head;
 
     for(int i = 3+checker; i < argc; i++){
-        if((open(argv[i], O_RDONLY)) >= 0){
+        if((open(argv[i], O_RDONLY)) >= 0 && (my_strcmp(argv[2+checker], argv[i]) != 0)){
             add_info_tfile(argv[2+checker], argv[i]);
         } else {
             error_file(argv[i]);
@@ -106,19 +118,22 @@ void tar_uf_option(int argc, char** argv, int checker){
     int fd = open(argv[2+checker], O_RDONLY | O_APPEND);
     int file_time = 0, index = 0, flag = 0, flag2 = 0;
     stat(argv[2+checker], &fs);
-    int* files_time = (int*)malloc(sizeof(int)* fs.st_size / 512);
+    int* files_time = (int*)malloc(sizeof(int)* (fs.st_size / 512));
 
     while(read(fd, &head, 512) > 0){
-        files_time[index++] = trans_oct_dec(head.mtime);
+        if(head.typeflag == '0'){
+            files_time[index++] = trans_oct_dec(head.mtime);
+        }
     }
     for(int i = 3+checker; i < argc; i++){
         stat(argv[i], &fs);
         file_time = fs.st_mtim.tv_sec;
         for(int j = 0; j < index; j++){
-            if(file_time < files_time[j])
+            if(file_time < files_time[j]){
                 flag = 1;
+            }
         }
-        if((open(argv[i], O_RDONLY) >= 0) && flag == 0){
+        if((open(argv[i], O_RDONLY) >= 0) && flag == 0 && (my_strcmp(argv[2+checker], argv[i]) != 0)){
             add_info_tfile(argv[2+checker], argv[i]);
         } else if((open(argv[i], O_RDONLY) < 0)){
             error_file(argv[i]);
@@ -132,7 +147,6 @@ void tar_uf_option(int argc, char** argv, int checker){
         write(fd, &head, 512);
     }
     free(files_time);
-    files_time = NULL;
     close(fd);
 
     if(flag2 == 1)
@@ -167,14 +181,13 @@ void tar_xf_option(int argc, char** argv, int checker){
                 fd2 = open(head.name, O_WRONLY);
                 write(fd2, info, size);
                 close(fd2);
+                free(info);
             }
         }
     } else {
         unzip_file(argc, argv, fd, checker);
     }
 
-    free(info);
-    info = NULL;
     close(fd);
 }
 
